@@ -229,7 +229,7 @@ export const SAMPLE_COZE_WORKFLOWS = {
   },
 };
 
-const COZE_TYPE_ALIASES = {
+const COZE_TYPE_ALIASES = Object.assign(Object.create(null), {
   '1': 'start',
   start: 'start',
   '2': 'end',
@@ -269,7 +269,7 @@ const COZE_TYPE_ALIASES = {
   '45': 'http',
   http: 'http',
   http_request: 'http',
-};
+});
 
 const PYTHON_KEYWORDS = new Set([
   'False', 'None', 'True', 'and', 'as', 'assert', 'async', 'await', 'break', 'class',
@@ -280,7 +280,7 @@ const PYTHON_KEYWORDS = new Set([
 
 const DIFY_HTTP_METHODS = new Set(['get', 'post', 'put', 'patch', 'delete', 'head']);
 
-const OPERATOR_MAP = {
+const OPERATOR_MAP = Object.assign(Object.create(null), {
   '=': 'is',
   '==': 'is',
   is: 'is',
@@ -300,7 +300,7 @@ const OPERATOR_MAP = {
   'not empty': 'not empty',
   'start with': 'start with',
   'end with': 'end with',
-};
+});
 
 // YAML 1.1 reserved scalars, numbers (incl. leading dot, hex/octal/signed/underscores/sci), ISO dates, and special punctuation
 const YAML_RESERVED = /^(true|false|yes|no|y|n|on|off|null|~|=|<<|[+-]?\.inf|\.nan)$/i;
@@ -335,7 +335,7 @@ function sanitizeSingleLineComment(raw, maxLen = 96) {
 
 export function normalizeCozeType(rawType) {
   const key = String(rawType ?? '').trim().toLowerCase();
-  return COZE_TYPE_ALIASES[key] || 'unknown';
+  return Object.hasOwn(COZE_TYPE_ALIASES, key) ? COZE_TYPE_ALIASES[key] : 'unknown';
 }
 
 function formatYamlString(val) {
@@ -455,9 +455,78 @@ function rewriteCozePromptVars(text, startNodeId, startVars, idMap, validNodeIds
   });
 }
 
+function formatCozeHttpHeaders(rawHeaders, startNodeId, startVars, idMap, validNodeIds, undeclaredWarnings) {
+  if (rawHeaders === null || rawHeaders === undefined || rawHeaders === '') return '';
+  const rewrite = (val) => rewriteCozePromptVars(val, startNodeId, startVars, idMap, validNodeIds, undeclaredWarnings);
+  const cleanLinePart = (val) => String(val ?? '').replace(/[\r\n]+/g, ' ').trim();
+  const formatRef = (ref, fallbackVar) => {
+    const refNode = idMap.get(String(ref?.nodeId ?? '')) || startNodeId;
+    const refVar = sanitizeVarName(ref?.name, fallbackVar);
+    return `{{#${refNode}.${refVar}#}}`;
+  };
+  const resolveValue = (val, fallbackVar) => {
+    if (val === null || val === undefined) return '';
+    if (typeof val === 'object') {
+      if (val.ref && typeof val.ref === 'object') return formatRef(val.ref, fallbackVar);
+      if (val.content !== undefined) return cleanLinePart(rewrite(val.content));
+      if (val.value !== undefined) return resolveValue(val.value, fallbackVar);
+      return cleanLinePart(rewrite(JSON.stringify(val)));
+    }
+    return cleanLinePart(rewrite(val));
+  };
+
+  if (typeof rawHeaders === 'string') {
+    return rewrite(rawHeaders.replace(/\r\n?/g, '\n')).trim();
+  }
+
+  if (Array.isArray(rawHeaders)) {
+    const lines = [];
+    for (const entry of rawHeaders) {
+      if (typeof entry === 'string') {
+        const line = cleanLinePart(rewrite(entry));
+        if (line) lines.push(line);
+        continue;
+      }
+      if (Array.isArray(entry)) {
+        const key = cleanLinePart(entry[0]);
+        if (!key) continue;
+        lines.push(`${key}: ${resolveValue(entry[1], key)}`);
+        continue;
+      }
+      if (entry && typeof entry === 'object') {
+        const key = cleanLinePart(entry.key ?? entry.name ?? '');
+        if (!key) continue;
+        let valStr = '';
+        if (entry.ref && typeof entry.ref === 'object') {
+          valStr = formatRef(entry.ref, key);
+        } else if (entry.value !== undefined) {
+          valStr = resolveValue(entry.value, key);
+        } else if (entry.input !== undefined) {
+          valStr = resolveValue(entry.input, key);
+        }
+        lines.push(`${key}: ${valStr}`);
+      }
+    }
+    return lines.join('\n');
+  }
+
+  if (typeof rawHeaders === 'object') {
+    const lines = [];
+    for (const [rawKey, rawVal] of Object.entries(rawHeaders)) {
+      const key = cleanLinePart(rawKey);
+      if (!key) continue;
+      lines.push(`${key}: ${resolveValue(rawVal, key)}`);
+    }
+    return lines.join('\n');
+  }
+
+  return '';
+}
+
 export function buildPythonParamBindings(inputNames) {
+  if (!Array.isArray(inputNames) || inputNames.length === 0) return [];
   const usedParamNames = new Set();
-  return (inputNames.length > 0 ? inputNames : ['arg1']).map((origName) => {
+  return inputNames.map((origName) => {
     let pyName = sanitizeVarName(origName, 'arg1');
     if (PYTHON_KEYWORDS.has(pyName)) pyName = `${pyName}_val`;
     let candidate = pyName;
@@ -761,7 +830,7 @@ export function convertCozeToDify(rawInput, options = {}) {
           sanitizeVarName(inp?.ref?.name || inp?.name, 'query'),
         ],
       }));
-      const outputsObj = {};
+      const outputsObj = Object.create(null);
       const rawOuts = Array.isArray(node.data?.outputs) ? node.data.outputs : [{ name: 'result', type: 'string' }];
       rawOuts.forEach((o) => {
         outputsObj[sanitizeVarName(o?.name, 'result')] = {
@@ -810,7 +879,7 @@ export function convertCozeToDify(rawInput, options = {}) {
             idMap.get(String(c?.variableRef?.nodeId ?? '')) || startNodeId,
             sanitizeVarName(c?.variableRef?.name, 'query'),
           ],
-          comparison_operator: OPERATOR_MAP[rawOp] || 'is',
+          comparison_operator: Object.hasOwn(OPERATOR_MAP, rawOp) ? OPERATOR_MAP[rawOp] : 'is',
           value: String(c?.value ?? ''),
         };
       });
@@ -908,6 +977,14 @@ export function convertCozeToDify(rawInput, options = {}) {
         validNodeIds,
         undeclaredVarRefs
       );
+      const safeHeaders = formatCozeHttpHeaders(
+        node.data?.headers,
+        startNodeId,
+        startVars,
+        idMap,
+        validNodeIds,
+        undeclaredVarRefs
+      );
       difyNodes.push({
         id,
         type: 'custom',
@@ -918,7 +995,7 @@ export function convertCozeToDify(rawInput, options = {}) {
           method: safeMethod,
           url: safeUrl,
           authorization: { type: 'no-auth' },
-          headers: String(node.data?.headers || ''),
+          headers: safeHeaders,
           params: '',
           body: { type: 'none', data: [] },
           timeout: { connect: 10, read: 30, write: 30 },

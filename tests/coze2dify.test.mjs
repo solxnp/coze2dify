@@ -332,3 +332,224 @@ test('Built static pages pass CSP, canonical URL (/en/), hreflang, zero inline s
   assert.ok(!enHtml.includes('通义千问'));
   assert.ok(!enHtml.includes('人民币'));
 });
+
+test('Audit P1-1 regression: prototype chain keys (constructor / toString / __proto__) do not pollute type aliases, operators, or code outputs', () => {
+  const wf = {
+    name: 'Prototype Safety Test',
+    nodes: [
+      { id: 's1', type: 'start', data: { outputs: [{ name: 'q' }] } },
+      { id: 'u1', type: 'constructor', data: { title: 'Constructor Type Node' } },
+      { id: 'u2', type: 'toString', data: { title: 'ToString Type Node' } },
+      {
+        id: 'if1',
+        type: 'selector',
+        data: {
+          conditions: [
+            { variableRef: { nodeId: 's1', name: 'q' }, operator: 'constructor', value: 'x' },
+            { variableRef: { nodeId: 's1', name: 'q' }, operator: '__proto__', value: 'y' },
+          ],
+        },
+      },
+      {
+        id: 'c1',
+        type: 'code',
+        data: {
+          language: 'python3',
+          code: 'async def main(args: Args) -> Output:\n    return {"__proto__": "safe"}',
+          inputs: [],
+          outputs: [{ name: '__proto__', type: 'string' }],
+        },
+      },
+      { id: 'e1', type: 'end', data: { inputs: [{ name: 'out', ref: { nodeId: 'c1', name: '__proto__' } }] } },
+    ],
+    edges: [
+      { source: 's1', target: 'u1' },
+      { source: 'u1', target: 'u2' },
+      { source: 'u2', target: 'if1' },
+      { source: 'if1', target: 'c1', sourceHandle: 'true' },
+      { source: 'c1', target: 'e1' },
+    ],
+  };
+
+  const res = convertCozeToDify(wf);
+  assert.equal(res.ok, true);
+  assert.equal(res.validation.passed, true);
+
+  const u1 = res.dsl.workflow.graph.nodes.find((n) => n.id === 'u1');
+  const u2 = res.dsl.workflow.graph.nodes.find((n) => n.id === 'u2');
+  assert.equal(u1.data.type, 'template-transform');
+  assert.ok(!u1.data.template.includes('function Object'));
+  assert.ok(u1.data.template.includes('unknown'));
+  assert.equal(u2.data.type, 'template-transform');
+  assert.ok(u2.data.template.includes('unknown'));
+
+  const ifNode = res.dsl.workflow.graph.nodes.find((n) => n.id === 'if1');
+  assert.equal(ifNode.data.cases[0].conditions[0].comparison_operator, 'is');
+  assert.equal(ifNode.data.cases[0].conditions[1].comparison_operator, 'is');
+
+  const codeNode = res.dsl.workflow.graph.nodes.find((n) => n.id === 'c1');
+  assert.equal(Object.hasOwn(codeNode.data.outputs, '__proto__'), true);
+  assert.deepEqual(codeNode.data.outputs['__proto__'], { type: 'string' });
+  assert.ok(res.yamlText.includes('__proto__:'));
+
+  // Verify PyYAML parses clean string comparison_operator and __proto__ output key
+  execFileSync(
+    'python3',
+    [
+      '-c',
+      'import sys\ntry:\n import yaml\nexcept ImportError:\n sys.exit(0)\nd = yaml.safe_load(sys.stdin.read())\nnodes = {n["id"]: n["data"] for n in d["workflow"]["graph"]["nodes"]}\nassert nodes["if1"]["cases"][0]["conditions"][0]["comparison_operator"] == "is"\nassert "__proto__" in nodes["c1"]["outputs"]',
+    ],
+    { input: res.yamlText, encoding: 'utf8' }
+  );
+});
+
+test('Audit P1-2 regression: 0-input Python code node generates def main() -> dict: and params = {} (executable with 0 args)', () => {
+  const wf = {
+    name: 'Zero-Input Python Node',
+    nodes: [
+      { id: 's1', type: 'start', data: { outputs: [{ name: 'q' }] } },
+      {
+        id: 'c_empty_body',
+        type: 'code',
+        data: {
+          language: 'python3',
+          code: '',
+          inputs: [],
+          outputs: [{ name: 'result', type: 'string' }],
+        },
+      },
+      {
+        id: 'c_zero_args',
+        type: 'code',
+        data: {
+          language: 'python3',
+          code: 'import uuid\nasync def main(args: Args) -> Output:\n    params = args.params\n    return {"uid": str(uuid.uuid4()), "fallback": params.get("missing", "ok")}',
+          inputs: [],
+          outputs: [{ name: 'uid', type: 'string' }],
+        },
+      },
+      { id: 'e1', type: 'end', data: { inputs: [{ name: 'out', ref: { nodeId: 'c_zero_args', name: 'uid' } }] } },
+    ],
+    edges: [
+      { source: 's1', target: 'c_empty_body' },
+      { source: 'c_empty_body', target: 'c_zero_args' },
+      { source: 'c_zero_args', target: 'e1' },
+    ],
+  };
+
+  const res = convertCozeToDify(wf);
+  assert.equal(res.ok, true);
+  assert.equal(res.validation.passed, true);
+
+  const emptyNode = res.dsl.workflow.graph.nodes.find((n) => n.id === 'c_empty_body');
+  assert.deepEqual(emptyNode.data.variables, []);
+  assert.ok(emptyNode.data.code.includes('def main() -> dict:'));
+  assert.ok(!emptyNode.data.code.includes('arg1'));
+
+  const zeroNode = res.dsl.workflow.graph.nodes.find((n) => n.id === 'c_zero_args');
+  assert.deepEqual(zeroNode.data.variables, []);
+  assert.ok(zeroNode.data.code.includes('def main() -> dict:'));
+  assert.ok(zeroNode.data.code.includes('params = {}'));
+  assert.ok(!zeroNode.data.code.includes('arg1'));
+
+  // Execute both generated Python functions with 0 arguments in real python3
+  for (const pySrc of [emptyNode.data.code, zeroNode.data.code]) {
+    execFileSync(
+      'python3',
+      ['-c', 'import sys; ns = {}; exec(sys.stdin.read(), ns); out = ns["main"](); assert isinstance(out, dict)'],
+      { input: pySrc, encoding: 'utf8' }
+    );
+  }
+});
+
+test('Audit P1-3 regression: HTTP node structured headers (object, kv array, string) format to newline Key: Value with variable rewrite', () => {
+  const wf = {
+    name: 'HTTP Structured Headers',
+    nodes: [
+      {
+        id: '100001',
+        type: 'start',
+        data: {
+          outputs: [
+            { name: 'api_token', type: 'string' },
+            { name: 'tenant_id', type: 'string' },
+          ],
+        },
+      },
+      {
+        id: '100002',
+        type: 'http',
+        data: {
+          title: 'Obj Headers',
+          method: 'POST',
+          url: 'https://api.example.com/v1/items',
+          headers: {
+            Authorization: 'Bearer {{api_token}}',
+            'X-Tenant': '{{100001.tenant_id}}',
+          },
+        },
+      },
+      {
+        id: '100003',
+        type: 'http',
+        data: {
+          title: 'Array Headers',
+          method: 'GET',
+          url: 'https://api.example.com/v1/status',
+          headers: [
+            { key: 'Authorization', value: 'Bearer {{api_token}}' },
+            { name: 'X-Trace', ref: { nodeId: '100001', name: 'tenant_id' } },
+            { name: 'Accept', input: { value: { content: 'application/json' } } },
+          ],
+        },
+      },
+      {
+        id: '100004',
+        type: 'http',
+        data: {
+          title: 'String Headers',
+          method: 'GET',
+          url: 'https://api.example.com/v1/ping',
+          headers: 'X-Auth: {{api_token}}\nAccept: text/plain',
+        },
+      },
+      { id: '100005', type: 'end', data: { inputs: [{ name: 'body', ref: { nodeId: '100004', name: 'body' } }] } },
+    ],
+    edges: [
+      { source: '100001', target: '100002' },
+      { source: '100002', target: '100003' },
+      { source: '100003', target: '100004' },
+      { source: '100004', target: '100005' },
+    ],
+  };
+
+  const res = convertCozeToDify(wf);
+  assert.equal(res.ok, true);
+  assert.equal(res.validation.passed, true);
+  assert.ok(!res.yamlText.includes('[object Object]'));
+
+  const hObj = res.dsl.workflow.graph.nodes.find((n) => n.id === '100002');
+  assert.equal(
+    hObj.data.headers,
+    'Authorization: Bearer {{#100001.api_token#}}\nX-Tenant: {{#100001.tenant_id#}}'
+  );
+
+  const hArr = res.dsl.workflow.graph.nodes.find((n) => n.id === '100003');
+  assert.equal(
+    hArr.data.headers,
+    'Authorization: Bearer {{#100001.api_token#}}\nX-Trace: {{#100001.tenant_id#}}\nAccept: application/json'
+  );
+
+  const hStr = res.dsl.workflow.graph.nodes.find((n) => n.id === '100004');
+  assert.equal(hStr.data.headers, 'X-Auth: {{#100001.api_token#}}\nAccept: text/plain');
+
+  // PyYAML round-trip verification
+  execFileSync(
+    'python3',
+    [
+      '-c',
+      'import sys\ntry:\n import yaml\nexcept ImportError:\n sys.exit(0)\nd = yaml.safe_load(sys.stdin.read())\nnodes = {n["id"]: n["data"] for n in d["workflow"]["graph"]["nodes"]}\nassert nodes["100002"]["headers"] == "Authorization: Bearer {{#100001.api_token#}}\\nX-Tenant: {{#100001.tenant_id#}}"\nassert nodes["100003"]["headers"] == "Authorization: Bearer {{#100001.api_token#}}\\nX-Trace: {{#100001.tenant_id#}}\\nAccept: application/json"',
+    ],
+    { input: res.yamlText, encoding: 'utf8' }
+  );
+});
