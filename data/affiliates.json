@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "2026.12.1",
+  "disclosureText": "本工具站为独立开源迁移工具，所有工作流 JSON 解析与 Dify YAML 转换均在您的浏览器本地完成，绝不上传服务器。部分云主机或托管平台链接可能包含推广返佣，不影响您购买价格，所有成本榜单严格按 12 个月总费用从低到高排序。",
+  "disclosureTextEn": "Coze2Dify is an independent browser-local workflow migration utility. Zero workflow JSON or prompts ever leave your device. Some cloud hosting links may earn a referral commission at no extra cost to you; rankings are sorted strictly by calculated 12-month cost.",
+  "links": {
+    "dify-selfhost-cn": {
+      "ctaLabel": "查看 Dify Docker 部署文档",
+      "ctaLabelEn": "Dify Docker Docs",
+      "url": "https://github.com/langgenius/dify",
+      "network": "Direct (Open Source)",
+      "isPlaceholder": false
+    },
+    "dify-selfhost-global": {
+      "ctaLabel": "部署海外 VPS (DigitalOcean)",
+      "ctaLabelEn": "Deploy on DigitalOcean",
+      "url": "https://www.digitalocean.com/products/droplets",
+      "network": "Direct (Official Pricing)",
+      "isPlaceholder": false
+    },
+    "dify-cloud-pro": {
+      "ctaLabel": "前往 Dify Cloud 官网",
+      "ctaLabelEn": "Open Dify Cloud",
+      "url": "https://dify.ai/pricing",
+      "network": "Direct (Official)",
+      "isPlaceholder": false
+    },
+    "fastgpt-selfhost": {
+      "ctaLabel": "查看 FastGPT 开源仓库",
+      "ctaLabelEn": "FastGPT GitHub",
+      "url": "https://github.com/labring/FastGPT",
+      "network": "Direct (Open Source)",
+      "isPlaceholder": false
+    },
+    "n8n-selfhost": {
+      "ctaLabel": "查看 n8n 自部署文档",
+      "ctaLabelEn": "n8n Hosting Docs",
+      "url": "https://docs.n8n.io/hosting/",
+      "network": "Direct (Official)",
+      "isPlaceholder": false
+    },
+    "manual-agency": {
+      "ctaLabel": "用上方免费转换器自迁",
+      "ctaLabelEn": "Use Free Converter Above",
+      "url": "#converter",
+      "network": "Direct (Internal)",
+      "isPlaceholder": false
+    }
+  }
+}

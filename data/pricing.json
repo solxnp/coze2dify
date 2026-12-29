@@ -1,0 +1,111 @@
+{
+  "schemaVersion": "2026.12.1",
+  "siteUrl": "https://coze2dify.solxkit.com",
+  "lastVerified": "2026-12-29",
+  "sunsetDate": "2026-12-31",
+  "usdToCny": 7.25,
+  "sources": [
+    {
+      "name": "Dify 官方开源仓库与 Workflow DSL 规范 (langgenius/dify)",
+      "url": "https://github.com/langgenius/dify"
+    },
+    {
+      "name": "Dify 官方定价页 (Cloud Sandbox / Professional / Team)",
+      "url": "https://dify.ai/pricing"
+    },
+    {
+      "name": "FastGPT 官方开源仓库与部署文档 (labring/FastGPT)",
+      "url": "https://github.com/labring/FastGPT"
+    },
+    {
+      "name": "n8n 官方文档与自部署说明",
+      "url": "https://docs.n8n.io/hosting/"
+    }
+  ],
+  "platforms": {
+    "dify-selfhost-cn": {
+      "id": "dify-selfhost-cn",
+      "name": "Dify 开源自部署（国内 4C8G 云主机）",
+      "nameEn": "Dify Self-Hosted (CN 4C8G Cloud VPS)",
+      "category": "私有化自部署",
+      "categoryEn": "Self-Hosted Open Source",
+      "pricingModel": "selfhost-vps",
+      "baseMonthlyCny": 180,
+      "apiPer1kRunsCny": 4.5,
+      "oneTimePerWorkflowCny": 0,
+      "supportsPrivateData": true,
+      "note": "含 4核8G 云主机月费估算与 DeepSeek/通义 API 按量成本，数据完全留在自家机房。",
+      "noteEn": "Includes 4vCPU/8GB cloud VPS + pay-as-you-go LLM API; 100% private data ownership."
+    },
+    "dify-selfhost-global": {
+      "id": "dify-selfhost-global",
+      "name": "Dify 开源自部署（海外 8GB VPS 如 Hetzner/DO）",
+      "nameEn": "Dify Self-Hosted (Global 8GB VPS)",
+      "category": "出海自部署",
+      "categoryEn": "Global Self-Hosted",
+      "pricingModel": "selfhost-vps",
+      "baseMonthlyCny": 95,
+      "apiPer1kRunsCny": 6.0,
+      "oneTimePerWorkflowCny": 0,
+      "supportsPrivateData": true,
+      "note": "适合海外业务或出海团队，月付 $12–$14 起跑 Docker Compose 即可上线。",
+      "noteEn": "Ideal for global teams; runs via Docker Compose on an ~$12-$14/mo VPS."
+    },
+    "dify-cloud-pro": {
+      "id": "dify-cloud-pro",
+      "name": "Dify Cloud 官方托管版（Professional $59/月）",
+      "nameEn": "Dify Cloud Professional ($59/mo)",
+      "category": "官方免运维托管",
+      "categoryEn": "Managed Cloud SaaS",
+      "pricingModel": "cloud-saas",
+      "baseMonthlyCny": 428,
+      "apiPer1kRunsCny": 5.0,
+      "oneTimePerWorkflowCny": 0,
+      "supportsPrivateData": false,
+      "note": "零运维开箱即用，直接导入本工具生成的 .yml 文件；适合不想管服务器的团队。",
+      "noteEn": "Zero-ops official hosting; import generated .yml files directly."
+    },
+    "fastgpt-selfhost": {
+      "id": "fastgpt-selfhost",
+      "name": "FastGPT 开源自部署（4C8G 云主机）",
+      "nameEn": "FastGPT Self-Hosted (4C8G VPS)",
+      "category": "知识库强项自部署",
+      "categoryEn": "RAG-First Self-Hosted",
+      "pricingModel": "selfhost-vps",
+      "baseMonthlyCny": 180,
+      "apiPer1kRunsCny": 4.5,
+      "oneTimePerWorkflowCny": 0,
+      "supportsPrivateData": true,
+      "note": "中文知识库切分与 RAG 体验成熟，但工作流节点生态略少于 Dify。",
+      "noteEn": "Strong Chinese RAG & knowledge base tooling; smaller node ecosystem than Dify."
+    },
+    "n8n-selfhost": {
+      "id": "n8n-selfhost",
+      "name": "n8n 开源自部署（2C4G 云主机）",
+      "nameEn": "n8n Self-Hosted (2C4G VPS)",
+      "category": "自动化集成强项",
+      "categoryEn": "Automation-First Self-Hosted",
+      "pricingModel": "selfhost-vps",
+      "baseMonthlyCny": 75,
+      "apiPer1kRunsCny": 4.5,
+      "oneTimePerWorkflowCny": 0,
+      "supportsPrivateData": true,
+      "note": "对接外部 webhook、表格与定时任务最强，但非内置中文知识库，适合重 API 编排。",
+      "noteEn": "Best for API integrations & cron pipelines; less opinionated for RAG/chatbots."
+    },
+    "manual-agency": {
+      "id": "manual-agency",
+      "name": "纯人工/外包逐条重画搬家（按 ¥800/条估）",
+      "nameEn": "Manual Developer / Agency Rebuild (~$110/workflow)",
+      "category": "人工重写参照",
+      "categoryEn": "Manual Rebuild Baseline",
+      "pricingModel": "one-time-manual",
+      "baseMonthlyCny": 180,
+      "apiPer1kRunsCny": 4.5,
+      "oneTimePerWorkflowCny": 800,
+      "supportsPrivateData": true,
+      "note": "程序员人工对照节点重画、逐一核对变量与报错，通常耗时半天到两天/条。",
+      "noteEn": "Manual node-by-node recreation typically costs 0.5-2 engineer days per workflow."
+    }
+  }
+}

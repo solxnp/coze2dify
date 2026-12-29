@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>Coze2Dify — Free Browser-Local Coze Workflow JSON to Dify DSL (.yml) Converter</title>
+  <meta name="description" content="Convert ByteDance Coze / Coze Studio workflow JSON into valid Dify 0.1.5 DSL YAML locally in your browser. Rewrites prompt variables, Python code nodes, and generates FastAPI bridges for Coze plugins.">
+  <link rel="canonical" href="https://coze2dify.solxkit.com/en/">
+  <link rel="alternate" hreflang="zh-CN" href="https://coze2dify.solxkit.com/">
+  <link rel="alternate" hreflang="en" href="https://coze2dify.solxkit.com/en/">
+  <link rel="alternate" hreflang="x-default" href="https://coze2dify.solxkit.com/">
+  <meta property="og:title" content="Coze2Dify — Free Browser-Local Coze Workflow JSON to Dify DSL (.yml) Converter">
+  <meta property="og:description" content="Convert ByteDance Coze / Coze Studio workflow JSON into valid Dify 0.1.5 DSL YAML locally in your browser. Rewrites prompt variables, Python code nodes, and generates FastAPI bridges for Coze plugins.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://coze2dify.solxkit.com/en/">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Coze2Dify — Coze to Dify DSL Converter","applicationCategory":"DeveloperApplication","operatingSystem":"Any (Browser-Local)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://coze2dify.solxkit.com/en/"}</script>
+</head>
+<body>
+  <div class="shutdown-strip">Coze legacy Pro / Team / Enterprise plans on Volcengine shut down Dec 31, 2026. Convert your workflow JSON to Dify DSL locally below.</div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../en/">
+        <img src="../assets/favicon.svg" alt="Coze2Dify" width="26" height="26">
+        <span>Coze2Dify</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="../en/#converter">JSON to Dify Converter</a>
+        <a href="../en/#calculator">Hosting Cost Calculator</a>
+        <a href="../">中文版</a>
+        <a href="../methodology.html">Methodology</a>
+        <a href="../disclosure.html">Disclosure</a></nav>
+    </div>
+  </header>
+  <main class="container">
+    
+      <section class="hero">
+        <span class="eyebrow">100% Browser-Local &middot; Zero Data Uploads</span>
+        <h1>Convert Coze Workflows to Open-Source Dify DSL (.yml) in Seconds</h1>
+        <p class="hero-sub">Migrating off Coze before the Dec 31, 2026 legacy plan shutdown? Paste your Coze / Coze Studio JSON to auto-convert 80% of nodes, rewrite variable selectors and Python code stubs, and get a transparent checklist + FastAPI HTTP bridge for proprietary plugins.</p>
+        <div class="disclosure-bar">Coze2Dify is an independent browser-local workflow migration utility. Zero workflow JSON or prompts ever leave your device. Some cloud hosting links may earn a referral commission at no extra cost to you; rankings are sorted strictly by calculated 12-month cost.</div>
+      </section>
+      
+  <div id="coze2dify-app" data-base=".." data-lang="en">
+    <section id="converter" class="card">
+      <h2>1. Coze Workflow JSON -> Dify DSL (.yml) Local Converter</h2>
+      <p class="card-lead">Paste your Coze / Coze Studio workflow JSON or pick a local .json file. All prompt variable rewrites, Python code adaptations, and YAML serialization happen 100% locally in your browser.</p>
+      <div class="preset-row">
+        <button type="button" class="btn btn-secondary btn-sm" data-sample="ecommerceCs">Sample 1: E-commerce Support RAG</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-sample="contentAudit">Sample 2: Code + Branch + Plugin Bridge</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-sample="crossborderCopy">Sample 3: 100% Auto LLM Pipeline</button>
+        <label class="btn btn-primary btn-sm file-input-label">
+          <span>Load Local .json File</span>
+          <input type="file" id="cozeFileUpload" accept=".json,application/json" class="visually-hidden">
+        </label>
+      </div>
+      <div class="controls-grid">
+        <div class="field">
+          <label for="difyModeSelect">Target Dify App Mode</label>
+          <select id="difyModeSelect">
+            <option value="workflow">Workflow (Start -> End)</option>
+            <option value="advanced-chat">Chatflow (Start -> Answer)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="modelProviderSelect">Default Dify Model Provider</label>
+          <select id="modelProviderSelect">
+            <option value="deepseek">deepseek</option>
+            <option value="tongyi">tongyi (Qwen)</option>
+            <option value="openai">openai</option>
+            <option value="anthropic">anthropic</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="modelNameInput">Fallback Model Name</label>
+          <input type="text" id="modelNameInput" value="deepseek-chat" placeholder="deepseek-chat">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="cozeJsonInput">Coze / Coze Studio Workflow JSON Input</label>
+        <textarea id="cozeJsonInput" spellcheck="false" placeholder="{ &quot;nodes&quot;: [...], &quot;edges&quot;: [...] }"></textarea>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi kpi-good">
+          <div class="kpi-lbl">Auto-Converted Node Rate</div>
+          <div class="kpi-val" id="kpiAutoRate">83%</div>
+          <div class="kpi-sub">Honest 80%+20% migration breakdown</div>
+        </div>
+        <div class="kpi kpi-warn">
+          <div class="kpi-lbl">Coze Legacy Plan Cutoff</div>
+          <div class="kpi-val">2026-12-31</div>
+          <div class="kpi-sub">New enterprise plans sunset 2027-12-31</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">Est. 12m Savings vs Manual</div>
+          <div class="kpi-val" id="kpiManualSave">$550</div>
+          <div class="kpi-sub">Based on hosting calculator below</div>
+        </div>
+      </div>
+
+      <div id="conversionReportWrap" aria-live="polite"></div>
+
+      <h3>Generated Dify DSL (.yml) — Ready for Studio -> Import DSL</h3>
+      <pre class="code-block" id="difyYamlOutput"></pre>
+
+      <div class="btn-row">
+        <button type="button" id="copyYamlBtn" class="btn btn-good">Copy Dify YAML</button>
+        <button type="button" id="downloadYamlBtn" class="btn btn-primary">Download .yml DSL</button>
+        <button type="button" id="downloadChecklistBtn" class="btn btn-secondary">Download QA Checklist (.md)</button>
+        <button type="button" id="downloadCsvBtn" class="btn btn-secondary">Export Node Audit (.csv)</button>
+        <span id="copyToast" class="toast" aria-live="polite"></span>
+      </div>
+
+      <h3>Auto-Generated HTTP Bridge Stub for Coze-Exclusive Plugins</h3>
+      <pre class="code-block" id="bridgeStubOutput"></pre>
+      <div class="btn-row">
+        <button type="button" id="downloadBridgeBtn" class="btn btn-secondary btn-sm">Download coze_plugin_bridge.py Stub</button>
+      </div>
+    </section>
+
+    <section id="calculator" class="card">
+      <h2>2. 2027 Coze Replacement 12-Month Cost Calculator (Dify vs FastGPT vs n8n)</h2>
+      <p class="card-lead">Compare self-hosted Dify, Dify Cloud Pro, FastGPT, n8n, and manual agency rebuild costs across your workflow count and monthly execution volume.</p>
+      <div class="controls-grid">
+        <div class="field">
+          <label for="workflowsInput">Workflows to Migrate (1–100)</label>
+          <input type="number" id="workflowsInput" min="1" max="100" value="5">
+        </div>
+        <div class="field">
+          <label for="monthlyRunsInput">Monthly Workflow Runs</label>
+          <input type="number" id="monthlyRunsInput" min="1000" max="500000" step="1000" value="20000">
+        </div>
+        <div class="field">
+          <label for="currencySelect">Currency</label>
+          <select id="currencySelect">
+            <option value="CNY">CNY (¥ RMB)</option>
+            <option value="USD">USD ($)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label><input type="checkbox" id="privateOnlyCheck"> Self-hosted / Private data only</label>
+        </div>
+      </div>
+
+      <div id="costChartWrap" aria-live="polite"></div>
+
+      <div class="table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Platform / Path</th>
+              <th>Type</th>
+              <th>One-Time</th>
+              <th>Monthly Est.</th>
+              <th>12-Month Total</th>
+              <th>24-Month Total</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="costTableBody"></tbody>
+        </table>
+      </div>
+      <div class="btn-row">
+        <button type="button" id="shareCostBtn" class="btn btn-secondary btn-sm">Copy Shareable Cost Scenario URL</button>
+      </div>
+    </section>
+  </div>
+    
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Coze2Dify</strong> by SolxKit &middot; 100% Browser-Local Coze to Dify DSL Migrator &middot; Verified 2026-12-29
+      </div>
+      <div class="footer-links">
+        <a href="../">Chinese Hub</a>
+        <a href="../en/">English</a>
+        <a href="../methodology.html">Methodology</a>
+        <a href="../disclosure.html">Disclosure</a>
+        <a href="../sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="../assets/js/app.js"></script>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "4a81bf0c6f8843b5af100f5c91f4832d"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

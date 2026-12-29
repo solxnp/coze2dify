@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>转换映射规则与数据来源说明 — Coze2Dify</title>
+  <meta name="description" content="公开透明说明 Coze2Dify 的节点映射表、YAML 安全序列化规则、导入前 DSL 校验逻辑与官方价格数据来源。">
+  <link rel="canonical" href="https://coze2dify.solxkit.com/methodology.html">
+  <meta property="og:title" content="转换映射规则与数据来源说明 — Coze2Dify">
+  <meta property="og:description" content="公开透明说明 Coze2Dify 的节点映射表、YAML 安全序列化规则、导入前 DSL 校验逻辑与官方价格数据来源。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://coze2dify.solxkit.com/methodology.html">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="stylesheet" href="./assets/css/styles.css">
+</head>
+<body>
+  <div class="shutdown-strip">提醒：扣子（Coze）火山引擎旧版个人进阶/团队/企业套餐将于 2026 年 12 月 31 日下线，支持 100% 本地把工作流 JSON 转成 Dify .yml 配置文件。</div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./">
+        <img src="./assets/favicon.svg" alt="Coze2Dify" width="26" height="26">
+        <span>Coze2Dify</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="./#converter">工作流一键转 Dify</a>
+        <a href="./#calculator">平替算账器</a>
+        <a href="./#guides">搬家攻略</a>
+        <a href="./en/">English</a>
+        <a href="./methodology.html">转换规则</a>
+        <a href="./disclosure.html">隐私声明</a></nav>
+    </div>
+  </header>
+  <main class="container">
+    
+      <section class="hero">
+        <span class="eyebrow">公开方法论 &middot; 最近核验 2026-12-29</span>
+        <h1>节点映射规则、校验标准与数据来源</h1>
+        <p class="hero-sub">我们坚持透明标注能直转与需人工补绑的边界，所有转换规则与官方定价核验日期均公开可查。</p>
+      </section>
+      <section class="card">
+        <h2>支持的扣子 -> Dify 节点映射矩阵</h2>
+        <div class="table-wrap">
+          <table class="compare-table">
+            <thead><tr><th>扣子原节点类型</th><th>目标 Dify 节点</th><th>自动化程度</th></tr></thead>
+            <tbody>
+              <tr><td>Start (1)</td><td>start</td><td>自动直转（变量与类型）</td></tr>
+              <tr><td>End (2) / Message (13)</td><td>end / answer</td><td>自动直转（自动适配 Workflow/Chatflow）</td></tr>
+              <tr><td>LLM (3)</td><td>llm</td><td>自动直转（重写提示词变量引用）</td></tr>
+              <tr><td>Code (5)</td><td>code</td><td>自动改写 async main(args) 为同步入口</td></tr>
+              <tr><td>Selector / If (8)</td><td>if-else</td><td>自动直转条件分支</td></tr>
+              <tr><td>Intent (22)</td><td>question-classifier</td><td>自动直转意图分类与分支</td></tr>
+              <tr><td>HTTP (45) / Text (15)</td><td>http-request / template-transform</td><td>自动直转</td></tr>
+              <tr><td>Knowledge (6)</td><td>knowledge-retrieval</td><td>保留拓扑，导入后需在 Dify 勾选知识库</td></tr>
+              <tr><td>Plugin (4) / Database (12)</td><td>http-request (桥接)</td><td>自动生成 FastAPI 桥接脚手架与人工清单</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section class="card">
+        <h2>核验参考来源</h2>
+        <ul class="findings-list"><li class="finding-item"><a href="https://github.com/langgenius/dify" target="_blank" rel="noopener noreferrer">Dify 官方开源仓库与 Workflow DSL 规范 (langgenius/dify)</a></li><li class="finding-item"><a href="https://dify.ai/pricing" target="_blank" rel="noopener noreferrer">Dify 官方定价页 (Cloud Sandbox / Professional / Team)</a></li><li class="finding-item"><a href="https://github.com/labring/FastGPT" target="_blank" rel="noopener noreferrer">FastGPT 官方开源仓库与部署文档 (labring/FastGPT)</a></li><li class="finding-item"><a href="https://docs.n8n.io/hosting/" target="_blank" rel="noopener noreferrer">n8n 官方文档与自部署说明</a></li></ul>
+      </section>
+    
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Coze2Dify</strong> by SolxKit &middot; 独立开源工作流搬家工具（100% 浏览器本地运行） &middot; Verified 2026-12-29
+      </div>
+      <div class="footer-links">
+        <a href="./">中文首页</a>
+        <a href="./en/">English</a>
+        <a href="./methodology.html">规则与来源</a>
+        <a href="./disclosure.html">隐私与披露</a>
+        <a href="./sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+  </footer>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "4a81bf0c6f8843b5af100f5c91f4832d"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

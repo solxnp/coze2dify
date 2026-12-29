@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>2027 扣子平替横评：Dify vs FastGPT vs n8n 私有化部署与功能对比</title>
+  <meta name="description" content="从扣子撤离选哪家？横向对比 Dify、FastGPT 与 n8n 在可视化工作流、中文知识库、插件生态与 12 个月云服务器账单上的真实差异。">
+  <link rel="canonical" href="https://coze2dify.solxkit.com/compare/dify-vs-fastgpt-vs-n8n.html">
+  <meta property="og:title" content="2027 扣子平替横评：Dify vs FastGPT vs n8n 私有化部署与功能对比">
+  <meta property="og:description" content="从扣子撤离选哪家？横向对比 Dify、FastGPT 与 n8n 在可视化工作流、中文知识库、插件生态与 12 个月云服务器账单上的真实差异。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://coze2dify.solxkit.com/compare/dify-vs-fastgpt-vs-n8n.html">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+  <div class="shutdown-strip">提醒：扣子（Coze）火山引擎旧版个人进阶/团队/企业套餐将于 2026 年 12 月 31 日下线，支持 100% 本地把工作流 JSON 转成 Dify .yml 配置文件。</div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../">
+        <img src="../assets/favicon.svg" alt="Coze2Dify" width="26" height="26">
+        <span>Coze2Dify</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="../#converter">工作流一键转 Dify</a>
+        <a href="../#calculator">平替算账器</a>
+        <a href="../#guides">搬家攻略</a>
+        <a href="../en/">English</a>
+        <a href="../methodology.html">转换规则</a>
+        <a href="../disclosure.html">隐私声明</a></nav>
+    </div>
+  </header>
+  <main class="container">
+    
+      <section class="hero">
+        <span class="eyebrow">2027 开源平替横评 &middot; 核验于 2026-12-29</span>
+        <h1>扣子下线选哪家：Dify vs FastGPT vs n8n 实战对比</h1>
+        <p class="hero-sub">没有万能方案，按您的业务核心诉求（多分支智能体、重知识库问答、或重外部 API 自动化）精准选型最省钱。</p>
+      </section>
+      <section class="card">
+        <h2>核心维度横评表</h2>
+        <div class="table-wrap">
+          <table class="compare-table">
+            <thead><tr><th>对比维度</th><th>Dify</th><th>FastGPT</th><th>n8n</th></tr></thead>
+            <tbody>
+              <tr><td><strong>与扣子工作流相似度</strong></td><td>最高（画布/节点/DSL 最接近）</td><td>中等（偏对话与知识库编排）</td><td>偏传统自动化工作流</td></tr>
+              <tr><td><strong>中文知识库 (RAG)</strong></td><td>完善，支持多路召回与重排</td><td>极强，中文切片与 QA 对成熟</td><td>需外接向量库节点</td></tr>
+              <tr><td><strong>外部工具与 Webhook</strong></td><td>内置 HTTP 与自定义 OpenAPI 工具</td><td>支持 HTTP 插件</td><td>最强（400+ 现成官方连接器）</td></tr>
+              <tr><td><strong>推荐自部署配置</strong></td><td>4核8G（约 ¥180/月）</td><td>4核8G（约 ¥180/月）</td><td>2核4G（约 ¥75/月）</td></tr>
+              <tr><td><strong>最佳适用场景</strong></td><td>从扣子直接平替各类 AI 工作流与客服</td><td>重文档检索的垂直行业问答库</td><td>定时抓取、表格同步与多系统集成</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      
+  <div id="coze2dify-app" data-base=".." data-lang="zh">
+    <section id="converter" class="card">
+      <h2>1. 扣子（Coze）工作流 JSON 一键转 Dify DSL 配置文件</h2>
+      <p class="card-lead">粘贴或本地上传从扣子 / Coze Studio 导出的工作流 JSON，浏览器本地自动完成变量引用重写、Python 代码节点改写与导入前体检，提示词和业务数据绝不上传服务器。</p>
+      <div class="preset-row">
+        <button type="button" class="btn btn-secondary btn-sm" data-sample="ecommerceCs">载入示例 1：电商售后客服（意图+知识库+HTTP）</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-sample="contentAudit">载入示例 2：内容合规审核（代码+分支+独占插件）</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-sample="crossborderCopy">载入示例 3：跨境文案生成（100% 自动直转）</button>
+        <label class="btn btn-primary btn-sm file-input-label">
+          <span>本地选择 .json 文件</span>
+          <input type="file" id="cozeFileUpload" accept=".json,application/json" class="visually-hidden">
+        </label>
+      </div>
+      <div class="controls-grid">
+        <div class="field">
+          <label for="difyModeSelect">目标 Dify 应用模式</label>
+          <select id="difyModeSelect">
+            <option value="workflow">Workflow 自动化工作流（Start -> End）</option>
+            <option value="advanced-chat">Chatflow 对话流（Start -> Answer）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="modelProviderSelect">默认 Dify 模型供应商</label>
+          <select id="modelProviderSelect">
+            <option value="deepseek">deepseek</option>
+            <option value="tongyi">tongyi（通义千问）</option>
+            <option value="openai">openai</option>
+            <option value="anthropic">anthropic</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="modelNameInput">默认兜底模型名</label>
+          <input type="text" id="modelNameInput" value="deepseek-chat" placeholder="deepseek-chat">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="cozeJsonInput">扣子工作流 JSON 输入区</label>
+        <textarea id="cozeJsonInput" spellcheck="false" placeholder="{ &quot;nodes&quot;: [...], &quot;edges&quot;: [...] }"></textarea>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi kpi-good">
+          <div class="kpi-lbl">自动直转节点占比</div>
+          <div class="kpi-val" id="kpiAutoRate">83%</div>
+          <div class="kpi-sub">诚实标注能直转的骨架 + 需人工补绑的 20% 节点</div>
+        </div>
+        <div class="kpi kpi-warn">
+          <div class="kpi-lbl">扣子旧版下线节点</div>
+          <div class="kpi-val">2026-12-31</div>
+          <div class="kpi-sub">火山引擎旧企业/团队/个人进阶版下线</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl">较人工逐条重画预计省下</div>
+          <div class="kpi-val" id="kpiManualSave">¥4,000</div>
+          <div class="kpi-sub">按下方团队工作流数量实时测算</div>
+        </div>
+      </div>
+
+      <div id="conversionReportWrap" aria-live="polite"></div>
+
+      <h3>生成的 Dify 标准 DSL 配置（.yml，可直接导入 Dify 工作室）</h3>
+      <pre class="code-block" id="difyYamlOutput"></pre>
+
+      <div class="btn-row">
+        <button type="button" id="copyYamlBtn" class="btn btn-good">复制 Dify YAML</button>
+        <button type="button" id="downloadYamlBtn" class="btn btn-primary">下载 .yml 配置文件</button>
+        <button type="button" id="downloadChecklistBtn" class="btn btn-secondary">下载人工补绑清单 (.md)</button>
+        <button type="button" id="downloadCsvBtn" class="btn btn-secondary">导出节点体检表 (.csv)</button>
+        <span id="copyToast" class="toast" aria-live="polite"></span>
+      </div>
+
+      <h3>扣子独占插件 / 内置数据库 HTTP 替代桥接代码（FastAPI）</h3>
+      <pre class="code-block" id="bridgeStubOutput"></pre>
+      <div class="btn-row">
+        <button type="button" id="downloadBridgeBtn" class="btn btn-secondary btn-sm">下载 coze_plugin_bridge.py 桥接脚手架</button>
+      </div>
+    </section>
+
+    <section id="calculator" class="card">
+      <h2>2. 扣子平替 12 个月私有化与托管账单算账器</h2>
+      <p class="card-lead">输入团队工作流数量和每月调用量，横向对比 Dify 自部署、Dify Cloud、FastGPT、n8n 与人工逐条重画的 12 个月真实总成本。</p>
+      <div class="controls-grid">
+        <div class="field">
+          <label for="workflowsInput">需迁移的工作流数量（1–100 条）</label>
+          <input type="number" id="workflowsInput" min="1" max="100" value="5">
+        </div>
+        <div class="field">
+          <label for="monthlyRunsInput">每月总运行次数（1,000–500,000）</label>
+          <input type="number" id="monthlyRunsInput" min="1000" max="500000" step="1000" value="20000">
+        </div>
+        <div class="field">
+          <label for="currencySelect">显示币种</label>
+          <select id="currencySelect">
+            <option value="CNY">人民币 (¥ CNY)</option>
+            <option value="USD">美元 ($ USD)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label><input type="checkbox" id="privateOnlyCheck"> 只看可私有化部署方案</label>
+        </div>
+      </div>
+
+      <div id="costChartWrap" aria-live="polite"></div>
+
+      <div class="table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>迁移落地方案</th>
+              <th>类型</th>
+              <th>一次性投入</th>
+              <th>月均开销</th>
+              <th>12 个月总账</th>
+              <th>24 个月总账</th>
+              <th>直达</th>
+            </tr>
+          </thead>
+          <tbody id="costTableBody"></tbody>
+        </table>
+      </div>
+      <div class="btn-row">
+        <button type="button" id="shareCostBtn" class="btn btn-secondary btn-sm">复制可分享的算账链接</button>
+      </div>
+    </section>
+  </div>
+      <section id="guides" class="card">
+    <h2>扣子搬家 Dify 实操攻略与横评</h2>
+    <div class="guide-grid">
+      
+    <a class="guide-card" href="../migrate/coze-to-dify.html">
+      <h3>扣子迁移 Dify 全流程指南</h3>
+      <p>详述扣子工作流导出 JSON、自动转成 Dify 0.1.5 DSL、补绑知识库与校验连线变量的完整避坑步骤。</p>
+    </a>
+    <a class="guide-card" href="../migrate/coze-plugins-bridge.html">
+      <h3>扣子独占插件改写 HTTP 桥接</h3>
+      <p>解决头条搜索、抖音/飞书内置插件与扣子内置数据库无法直接导入 Dify 的难题，附自动生成的 FastAPI 桥接模板。</p>
+    </a>
+    <a class="guide-card" href="../migrate/coze-code-node.html">
+      <h3>扣子代码节点改写 Dify</h3>
+      <p>拆解 Coze async def main(args: Args) 与 Dify 同步 def main(...) -&gt; dict 的签名差异、入参声明与沙盒依赖限制。</p>
+    </a>
+      <a class="guide-card" href="../compare/dify-vs-fastgpt-vs-n8n.html">
+        <h3>Dify vs FastGPT vs n8n 私有化横评</h3>
+        <p>拆解 2027 年扣子撤离后三大开源平替的服务器配置、知识库能力与 12 个月真实成本。</p>
+      </a>
+    </div>
+  </section>
+    
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Coze2Dify</strong> by SolxKit &middot; 独立开源工作流搬家工具（100% 浏览器本地运行） &middot; Verified 2026-12-29
+      </div>
+      <div class="footer-links">
+        <a href="../">中文首页</a>
+        <a href="../en/">English</a>
+        <a href="../methodology.html">规则与来源</a>
+        <a href="../disclosure.html">隐私与披露</a>
+        <a href="../sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="../assets/js/app.js"></script>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "4a81bf0c6f8843b5af100f5c91f4832d"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
